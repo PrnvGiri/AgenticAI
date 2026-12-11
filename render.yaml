@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: agenticai-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: OPENROUTER_API_KEY   # optional, demo mode if empty
+        sync: false
+      - key: ALLOWED_ORIGINS      # set after frontend is live
+        sync: false
+
+  - type: web
+    name: agenticai-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_URL         # backend's public URL
+        sync: false
